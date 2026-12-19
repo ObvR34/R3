@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="160" height="160" role="img" aria-label="R3 App Logo">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#224544" />
+      <stop offset="65%" stop-color="#152E2E" />
+      <stop offset="100%" stop-color="#0D1E1E" />
+    </radialGradient>
+    <clipPath id="circleClip">
+      <circle cx="54" cy="54" r="52" />
+    </clipPath>
+    <clipPath id="medallionClip">
+      <circle cx="54" cy="54" r="31" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#circleClip)">
+    <rect x="0" y="0" width="108" height="108" fill="url(#bgGrad)" />
+    <circle cx="54" cy="54" r="42" fill="none" stroke="#677D6A" stroke-opacity="0.22" stroke-width="1.8" />
+    <circle cx="54" cy="56" r="31" fill="#071212" fill-opacity="0.28" />
+
+    <g clip-path="url(#medallionClip)">
+      <rect x="22" y="22" width="64" height="64" fill="#27423F" />
+      <path d="M20,64 L88,36 L88,88 L20,88 Z" fill="#40534C" fill-opacity="0.35" />
+    </g>
+
+    <circle cx="54" cy="54" r="31" fill="none" stroke="#677D6A" stroke-width="2.5" />
+    <circle cx="54" cy="32" r="2.3" fill="#D6BD98" />
+
+    <!-- Stylized R -->
+    <path d="M34.5,66 L34.5,42 L43,42 C48,42 49.5,44.8 49.5,48.6 C49.5,52.4 47.8,54.8 43,54.8 L34.5,54.8 M42.5,54.8 L50,66"
+          fill="none" stroke="#D6BD98" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Stylized 3 -->
+    <path d="M55.8,45.5 C57.2,42.7 63.2,42.3 63.2,46.8 C63.2,49.8 60.5,50.8 58.3,50.8 C61.4,50.8 63.8,52.5 63.8,55.8 C63.8,59.8 57.5,60.3 55.6,57.6"
+          fill="none" stroke="#EFE6D8" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Stylized 4 -->
+    <path d="M74.2,66 L74.2,52.8 M74.2,52.8 L67.2,61.8 L76.6,61.8"
+          fill="none" stroke="#D6BD98" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Accent arc -->
+    <path d="M41,73.5 Q54,78 67,73.5" fill="none" stroke="#677D6A" stroke-width="2.1" stroke-linecap="round" />
+  </g>
+</svg>

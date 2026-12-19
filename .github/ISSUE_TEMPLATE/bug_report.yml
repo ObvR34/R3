@@ -1,0 +1,63 @@
+name: "🐛 Сообщить об ошибке / Bug Report"
+description: "Расскажите о проблеме в приложении, чтобы мы могли её исправить"
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за обратную связь! Пожалуйста, опишите проблему максимально подробно.
+        Если ошибка связана с конкретным постом или тегом — укажите их.
+
+  - type: input
+    id: app_version
+    attributes:
+      label: "Версия приложения / App version"
+      description: "Укажите версию из раздела Releases или настроек приложения"
+      placeholder: "например: v1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: android_version
+    attributes:
+      label: "Версия Android и устройство / Android version & device"
+      placeholder: "например: Android 14, Samsung Galaxy S23"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "Что произошло? / What happened?"
+      description: "Кратко и понятно опишите ошибку"
+      placeholder: "При открытии видео на весь экран..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Шаги для воспроизведения / Steps to reproduce"
+      placeholder: |
+        1. Открыть поиск и ввести тег ...
+        2. Нажать на пост ...
+        3. Произошла ошибка ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Ожидаемое поведение / Expected behavior"
+      placeholder: "Что должно было произойти?"
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: "Скриншоты или доп. информация / Screenshots or extra context"
+      description: "При желании прикрепите скриншот или запись экрана (убедитесь, что там нет личных данных и паролей)"
+    validations:
+      required: false

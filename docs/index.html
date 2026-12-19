@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R3 — Unofficial Android Client</title>
+  <meta name="description" content="R3 — unofficial Android client featuring tag search and nested albums." />
+  <meta name="theme-color" content="#0D1E1E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Ccircle cx='54' cy='54' r='52' fill='%23152E2E'/%3E%3Ccircle cx='54' cy='54' r='31' fill='%2327423F' stroke='%23677D6A' stroke-width='2.5'/%3E%3Cpath d='M34.5,66 L34.5,42 L43,42 C48,42 49.5,44.8 49.5,48.6 C49.5,52.4 47.8,54.8 43,54.8 L34.5,54.8 M42.5,54.8 L50,66' fill='none' stroke='%23D6BD98' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M55.8,45.5 C57.2,42.7 63.2,42.3 63.2,46.8 C63.2,49.8 60.5,50.8 58.3,50.8 C61.4,50.8 63.8,52.5 63.8,55.8 C63.8,59.8 57.5,60.3 55.6,57.6' fill='none' stroke='%23EFE6D8' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M74.2,66 L74.2,52.8 M74.2,52.8 L67.2,61.8 L76.6,61.8' fill='none' stroke='%23D6BD98' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-deep: #0B1919;
+      --bg-main: #0F2323;
+      --surface: #162E2E;
+      --surface-elevated: #1D3A39;
+      --surface-hover: #244644;
+      --border: rgba(103, 125, 106, 0.28);
+      --border-strong: rgba(214, 189, 152, 0.35);
+      --accent: #D6BD98;
+      --accent-bright: #E5D1B3;
+      --accent-dim: #B89D76;
+      --matcha: #677D6A;
+      --forest: #40534C;
+      --text-primary: #EFE6D8;
+      --text-secondary: #B8C7BE;
+      --text-muted: #869B8E;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 12px 32px rgba(4, 12, 12, 0.38);
+      --shadow-glow: 0 0 60px rgba(214, 189, 152, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 69, 68, 0.55), transparent 70%),
+        radial-gradient(circle at 85% 25%, rgba(214, 189, 152, 0.06), transparent 40%),
+        linear-gradient(180deg, var(--bg-main) 0%, var(--bg-deep) 100%);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--accent-bright);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 25, 25, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand svg {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(103, 125, 106, 0.18);
+      color: var(--text-primary);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #0D1E1E;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+
+    .hero-logo {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 22px;
+      border-radius: 50%;
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+      display: grid;
+      place-items: center;
+    }
+
+    .hero-logo svg {
+      width: 112px;
+      height: 112px;
+      display: block;
+    }
+
+    .badge-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: rgba(214, 189, 152, 0.1);
+      border: 1px solid rgba(214, 189, 152, 0.28);
+      padding: 5px 13px;
+      border-radius: 999px;
+    }
+
+    .pill.muted {
+      color: var(--text-secondary);
+      background: rgba(103, 125, 106, 0.15);
+      border-color: var(--border);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .hero-sub {
+      max-width: 620px;
+      margin: 0 auto 30px;
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      color: var(--text-secondary);
+    }
+
+    /* Download Card */
+    .download-box {
+      max-width: 560px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, rgba(29, 58, 57, 0.85), rgba(22, 46, 46, 0.92));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px 26px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #E2CBA8 0%, #D6BD98 100%);
+      color: #0D1E1E;
+      box-shadow: 0 8px 24px rgba(214, 189, 152, 0.24);
+      flex: 1 1 220px;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #ECD8BA 0%, #DFC8A4 100%);
+      color: #0B1919;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 35, 35, 0.65);
+      color: var(--text-primary);
+      border-color: var(--border);
+      flex: 1 1 170px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: var(--matcha);
+      color: var(--text-primary);
+    }
+
+    .release-meta {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .release-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    /* Sections */
+    section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.5rem, 3.2vw, 2rem);
+      font-weight: 750;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto;
+      font-size: 0.96rem;
+    }
+
+    /* Install Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .step-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(214, 189, 152, 0.14);
+      border: 1px solid rgba(214, 189, 152, 0.35);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-card h3 {
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .step-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .tip-banner {
+      margin-top: 18px;
+      background: rgba(103, 125, 106, 0.14);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .tip-banner strong {
+      color: var(--accent);
+    }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      transition: border-color 0.2s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--matcha);
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      color: var(--accent);
+      font-size: 1.25rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Release Notes */
+    .changelog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .changelog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .changelog-body {
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      transition: border-color 0.2s ease;
+    }
+
+    details[open] {
+      border-color: var(--border-strong);
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      font-weight: 650;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--accent);
+      line-height: 1;
+      transition: transform 0.2s ease;
+    }
+
+    details[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    details p {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 32px;
+      padding: 28px 0 42px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .nav-link.hide-sm {
+        display: none;
+      }
+      .hero {
+        padding: 44px 0 32px;
+      }
+      .download-box {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" aria-hidden="true">
+          <defs>
+            <radialGradient id="navBg" cx="50%" cy="46%" r="58%">
+              <stop offset="0%" stop-color="#224544" />
+              <stop offset="65%" stop-color="#152E2E" />
+              <stop offset="100%" stop-color="#0D1E1E" />
+            </radialGradient>
+            <clipPath id="navClip"><circle cx="54" cy="54" r="52" /></clipPath>
+          </defs>
+          <g clip-path="url(#navClip)">
+            <rect width="108" height="108" fill="url(#navBg)" />
+            <circle cx="54" cy="54" r="31" fill="#27423F" stroke="#677D6A" stroke-width="2.5" />
+            <circle cx="54" cy="32" r="2.3" fill="#D6BD98" />
+            <path d="M34.5,66 L34.5,42 L43,42 C48,42 49.5,44.8 49.5,48.6 C49.5,52.4 47.8,54.8 43,54.8 L34.5,54.8 M42.5,54.8 L50,66" fill="none" stroke="#D6BD98" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M55.8,45.5 C57.2,42.7 63.2,42.3 63.2,46.8 C63.2,49.8 60.5,50.8 58.3,50.8 C61.4,50.8 63.8,52.5 63.8,55.8 C63.8,59.8 57.5,60.3 55.6,57.6" fill="none" stroke="#EFE6D8" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M74.2,66 L74.2,52.8 M74.2,52.8 L67.2,61.8 L76.6,61.8" fill="none" stroke="#D6BD98" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </svg>
+        <span>R3</span>
+      </a>
+
+      <div class="nav-actions">
+        <a class="nav-link hide-sm" href="#install" data-i18n="navInstall">Установка</a>
+        <a class="nav-link hide-sm" href="#features" data-i18n="navFeatures">Возможности</a>
+        <a class="nav-link hide-sm" href="#faq">FAQ</a>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="fr">FR</button>
+          <button type="button" class="lang-btn" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" data-lang="ja">JA</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-logo">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="R3 App Icon">
+            <defs>
+              <radialGradient id="heroBg" cx="50%" cy="46%" r="58%">
+                <stop offset="0%" stop-color="#224544" />
+                <stop offset="65%" stop-color="#152E2E" />
+                <stop offset="100%" stop-color="#0D1E1E" />
+              </radialGradient>
+              <clipPath id="heroClip"><circle cx="54" cy="54" r="52" /></clipPath>
+              <clipPath id="heroMedallion"><circle cx="54" cy="54" r="31" /></clipPath>
+            </defs>
+            <g clip-path="url(#heroClip)">
+              <rect width="108" height="108" fill="url(#heroBg)" />
+              <circle cx="54" cy="54" r="42" fill="none" stroke="#677D6A" stroke-opacity="0.22" stroke-width="1.8" />
+              <circle cx="54" cy="56" r="31" fill="#071212" fill-opacity="0.28" />
+              <g clip-path="url(#heroMedallion)">
+                <rect x="22" y="22" width="64" height="64" fill="#27423F" />
+                <path d="M20,64 L88,36 L88,88 L20,88 Z" fill="#40534C" fill-opacity="0.35" />
+              </g>
+              <circle cx="54" cy="54" r="31" fill="none" stroke="#677D6A" stroke-width="2.5" />
+              <circle cx="54" cy="32" r="2.3" fill="#D6BD98" />
+              <path d="M34.5,66 L34.5,42 L43,42 C48,42 49.5,44.8 49.5,48.6 C49.5,52.4 47.8,54.8 43,54.8 L34.5,54.8 M42.5,54.8 L50,66" fill="none" stroke="#D6BD98" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M55.8,45.5 C57.2,42.7 63.2,42.3 63.2,46.8 C63.2,49.8 60.5,50.8 58.3,50.8 C61.4,50.8 63.8,52.5 63.8,55.8 C63.8,59.8 57.5,60.3 55.6,57.6" fill="none" stroke="#EFE6D8" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M74.2,66 L74.2,52.8 M74.2,52.8 L67.2,61.8 L76.6,61.8" fill="none" stroke="#D6BD98" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M41,73.5 Q54,78 67,73.5" fill="none" stroke="#677D6A" stroke-width="2.1" stroke-linecap="round" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="badge-row">
+          <span class="pill" id="versionPill">Android 10+</span>
+          <span class="pill muted" data-i18n="pillFree">Бесплатный APK</span>
+          <span class="pill muted">EN / RU / FR / ES / JA</span>
+        </div>
+
+        <h1>R3</h1>
+        <p class="hero-sub" data-i18n="heroSubtitle">
+          Быстрый и аккуратный неофициальный Android-клиент. Умный поиск по тегам, вложенные альбомы, лента подписок и защита паролем.
+        </p>
+
+        <div class="download-box">
+          <div class="cta-group">
+            <a id="downloadBtn" class="btn btn-primary" href="#install">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span id="downloadBtnText" data-i18n="downloadBtn">Скачать последнюю версию (APK)</span>
+            </a>
+            <a id="releasesBtn" class="btn btn-secondary" href="#install" data-i18n="allReleases">Все версии</a>
+          </div>
+
+          <div class="release-meta" id="releaseMeta">
+            <span><i class="dot"></i><span id="metaVersion" data-i18n="metaDefaultVersion">Последний релиз в GitHub Releases</span></span>
+            <span id="metaSizeWrap" class="hidden"><i class="dot"></i><span id="metaSize"></span></span>
+            <span id="metaDateWrap" class="hidden"><i class="dot"></i><span id="metaDate"></span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="installTitle">Как скачать и установить</h2>
+          <p data-i18n="installSub">Установка занимает меньше минуты и не требует специальных навыков.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3 data-i18n="step1Title">Скачайте APK-файл</h3>
+            <p data-i18n="step1Desc">Нажмите большую кнопку «Скачать» выше — на телефон загрузится установочный файл с расширением .apk.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3 data-i18n="step2Title">Откройте файл</h3>
+            <p data-i18n="step2Desc">Нажмите на уведомление о завершении загрузки или откройте приложение «Файлы» → папка «Загрузки» (Downloads).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3 data-i18n="step3Title">Разрешите установку</h3>
+            <p data-i18n="step3Desc">Если Android попросит разрешение, нажмите «Настройки» → включите «Установка неизвестных приложений» для вашего браузера и нажмите «Установить».</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h3 data-i18n="step4Title">Готово!</h3>
+            <p data-i18n="step4Desc">Откройте R3. Приложением можно пользоваться сразу, а при входе в аккаунт API-ключ подтянется автоматически.</p>
+          </div>
+        </div>
+
+        <div class="tip-banner">
+          <strong data-i18n="tipLabel">Совет при обновлении:</strong>
+          <span data-i18n="tipText">Чтобы обновить R3 до новой версии, просто скачайте и установите свежий APK поверх текущего — ваши альбомы, настройки и авторизация сохранятся.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="featuresTitle">Возможности приложения</h2>
+          <p data-i18n="featuresSub">Продуманный интерфейс для комфортного просмотра и хранения любимых постов.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🔎</div>
+            <h3 data-i18n="f1Title">Умный поиск и фильтры</h3>
+            <p data-i18n="f1Desc">Подсказки тегов, включение и исключение тегов в одно касание, чёрный список, сортировка по ID/рейтингу, фильтр animated и пропорций (горизонтальные, вертикальные, комиксы).</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🖼️</div>
+            <h3 data-i18n="f2Title">Комфортный просмотр и видео</h3>
+            <p data-i18n="f2Desc">Полноэкранный режим с зумом и вертикальным свайпом, корректное отображение длинных страниц, воспроизведение HD-видео, комментарии и кнопка «Поделиться».</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🗂️</div>
+            <h3 data-i18n="f3Title">Вложенные альбомы и обложки</h3>
+            <p data-i18n="f3Desc">Создавайте папки любой вложенности, настраивайте квадратные и плоские обложки из любого поста и синхронизируйте «Избранное» с аккаунтом.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">📰</div>
+            <h3 data-i18n="f4Title">Лента подписок</h3>
+            <p data-i18n="f4Desc">Отдельный экран ленты для отслеживания новых публикаций по любимым тегам и авторам без повторного ввода запросов.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🔒</div>
+            <h3 data-i18n="f5Title">Приватность и загрузки</h3>
+            <p data-i18n="f5Desc">Защита входа паролем или числовым PIN-кодом, скрытие экрана в списке недавних приложений и приватный альбом «Загрузки» внутри приложения.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon" aria-hidden="true">🎨</div>
+            <h3 data-i18n="f6Title">Гибкая персонализация</h3>
+            <p data-i18n="f6Desc">Тёмная и светлая темы, 3 размера шрифта, квадратные или плоские карточки альбомов, полноэкранный режим, русский и английский языки.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="changelogSection" class="hidden">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="changelogTitle">Что нового</h2>
+        </div>
+        <div class="changelog-card">
+          <div class="changelog-header">
+            <strong id="changelogTitleTag">v1.0.0</strong>
+            <a id="changelogLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="openOnGithub">Открыть на GitHub →</a>
+          </div>
+          <div class="changelog-body" id="changelogBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="faqTitle">Частые вопросы</h2>
+        </div>
+
+        <div class="faq-list">
+          <details>
+            <summary data-i18n="q1">Android предупреждает о файле из неизвестного источника — это нормально?</summary>
+            <p data-i18n="a1">Да. Android показывает стандартное предупреждение для любого приложения, установленного не из Google Play. Скачивайте R3 только с этой страницы или из официального раздела Releases на GitHub.</p>
+          </details>
+          <details>
+            <summary data-i18n="q2">Нужен ли аккаунт?</summary>
+            <p data-i18n="a2">Для базового просмотра и локальных альбомов можно начать сразу, но вход в аккаунт открывает синхронизацию «Избранного», личный API-ключ для стабильного поиска и отправку комментариев.</p>
+          </details>
+          <details>
+            <summary data-i18n="q3">Куда сохраняются скачанные картинки и видео?</summary>
+            <p data-i18n="a3">По умолчанию файлы хранятся приватно внутри приложения в альбоме «Загрузки» и не попадают в системную галерею. При желании сохранение в общую галерею можно включить в «Настройках → Основные».</p>
+          </details>
+          <details>
+            <summary data-i18n="q4">Где исходный код приложения?</summary>
+            <p data-i18n="a4">R3 распространяется бесплатно с закрытым исходным кодом. Репозиторий на GitHub используется для публикации официальных сборок (Releases), списка изменений и приёма сообщений об ошибках.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a id="footerRepo" href="#" class="hidden" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a id="footerReleases" href="#" class="hidden" target="_blank" rel="noopener noreferrer" data-i18n="footerReleases">Релизы</a>
+        <a id="footerIssues" href="#" class="hidden" target="_blank" rel="noopener noreferrer" data-i18n="footerIssues">Сообщить об ошибке</a>
+      </div>
+      <p data-i18n="footerDisclaimer">R3 — неофициальный сторонний Android-клиент.</p>
+      <p style="margin-top: 6px;">© R3 • Freeware, All Rights Reserved</p>
+    </div>
+  </footer>
+
+  <script>
+    // Optional: set manually if using a custom domain, e.g. "username/R3"
+    const MANUAL_REPO = "";
+
+    const I18N = {
+      ru: {
+        title: "R3 — Неофициальный Android-клиент",
+        navInstall: "Установка",
+        navFeatures: "Возможности",
+        pillFree: "Бесплатный APK",
+        heroSubtitle: "Быстрый и аккуратный неофициальный Android-клиент. Умный поиск по тегам, вложенные альбомы, лента подписок и защита паролем.",
+        downloadBtn: "Скачать последнюю версию (APK)",
+        downloadDirect: "Скачать R3",
+        allReleases: "Все версии",
+        metaDefaultVersion: "Скачивание через GitHub Releases",
+        metaNotPublished: "Первый релиз скоро появится в GitHub Releases",
+        installTitle: "Как скачать и установить",
+        installSub: "Установка занимает меньше минуты и не требует специальных навыков.",
+        step1Title: "Скачайте APK-файл",
+        step1Desc: "Нажмите большую кнопку «Скачать» выше — на телефон загрузится установочный файл с расширением .apk.",
+        step2Title: "Откройте файл",
+        step2Desc: "Нажмите на уведомление о завершении загрузки или откройте приложение «Файлы» → папка «Загрузки» (Downloads).",
+        step3Title: "Разрешите установку",
+        step3Desc: "Если Android попросит разрешение, нажмите «Настройки» → включите «Установка неизвестных приложений» для вашего браузера и нажмите «Установить».",
+        step4Title: "Готово!",
+        step4Desc: "Откройте R3. Приложением можно пользоваться сразу, а при входе в аккаунт API-ключ подтянется автоматически.",
+        tipLabel: "Совет при обновлении:",
+        tipText: "Чтобы обновить R3 до новой версии, просто скачайте и установите свежий APK поверх текущего — ваши альбомы, настройки и авторизация сохранятся.",
+        featuresTitle: "Возможности приложения",
+        featuresSub: "Продуманный интерфейс для комфортного просмотра и хранения любимых постов.",
+        f1Title: "Умный поиск и фильтры",
+        f1Desc: "Подсказки тегов, включение и исключение тегов в одно касание, чёрный список, сортировка по ID/рейтингу, фильтр animated и пропорций (горизонтальные, вертикальные, комиксы).",
+        f2Title: "Комфортный просмотр и видео",
+        f2Desc: "Полноэкранный режим с зумом и вертикальным свайпом, корректное отображение длинных страниц, воспроизведение HD-видео, комментарии и кнопка «Поделиться».",
+        f3Title: "Вложенные альбомы и обложки",
+        f3Desc: "Создавайте папки любой вложенности, настраивайте квадратные и плоские обложки из любого поста и синхронизируйте «Избранное» с аккаунтом.",
+        f4Title: "Лента подписок",
+        f4Desc: "Отдельный экран ленты для отслеживания новых публикаций по любимым тегам и авторам без повторного ввода запросов.",
+        f5Title: "Приватность и загрузки",
+        f5Desc: "Защита входа паролем или числовым PIN-кодом, скрытие экрана в списке недавних приложений и приватный альбом «Загрузки» внутри приложения.",
+        f6Title: "Гибкая персонализация",
+        f6Desc: "Тёмная и светлая темы, 3 размера шрифта, квадратные или плоские карточки альбомов, полноэкранный режим, русский и английский языки.",
+        changelogTitle: "Что нового",
+        openOnGithub: "Открыть на GitHub →",
+        faqTitle: "Частые вопросы",
+        q1: "Android предупреждает о файле из неизвестного источника — это нормально?",
+        a1: "Да. Android показывает стандартное предупреждение для любого приложения, установленного не из Google Play. Скачивайте R3 только с этой страницы или из официального раздела Releases на GitHub.",
+        q2: "Нужен ли аккаунт?",
+        a2: "Для базового просмотра и локальных альбомов можно начать сразу, но вход в аккаунт открывает синхронизацию «Избранного», личный API-ключ для стабильного поиска и отправку комментариев.",
+        q3: "Куда сохраняются скачанные картинки и видео?",
+        a3: "По умолчанию файлы хранятся приватно внутри приложения в альбоме «Загрузки» и не попадают в системную галерею. При желании сохранение в общую галерею можно включить в «Настройках → Основные».",
+        q4: "Где исходный код приложения?",
+        a4: "R3 распространяется бесплатно с закрытым исходным кодом. Репозиторий на GitHub используется для публикации официальных сборок (Releases), списка изменений и приёма сообщений об ошибках.",
+        footerReleases: "Релизы",
+        footerIssues: "Сообщить об ошибке",
+        footerDisclaimer: "R3 — неофициальный сторонний Android-клиент.",
+        mb: "МБ"
+      },
+      en: {
+        title: "R3 — Unofficial Android Client",
+        navInstall: "Install",
+        navFeatures: "Features",
+        pillFree: "Free APK",
+        heroSubtitle: "Fast, clean unofficial Android client. Smart tag search, nested albums, subscription feed, and PIN privacy lock.",
+        downloadBtn: "Download Latest Version (APK)",
+        downloadDirect: "Download R3",
+        allReleases: "All Releases",
+        metaDefaultVersion: "Distributed via GitHub Releases",
+        metaNotPublished: "First release coming soon on GitHub Releases",
+        installTitle: "How to Download & Install",
+        installSub: "Takes less than a minute — no technical experience needed.",
+        step1Title: "Download the APK",
+        step1Desc: "Tap the Download button above to save the .apk installer file to your Android device.",
+        step2Title: "Open the file",
+        step2Desc: "Tap the completed download notification or open the Files app → Downloads folder.",
+        step3Title: "Allow installation",
+        step3Desc: "If Android asks for permission, tap Settings → enable “Install unknown apps” for your browser, then tap Install.",
+        step4Title: "You're all set!",
+        step4Desc: "Launch R3. You can browse immediately, or sign in to your account — your API key is fetched automatically.",
+        tipLabel: "Updating tip:",
+        tipText: "To update R3 to a newer version, simply install the new APK over your existing app — your albums, settings, and login will stay intact.",
+        featuresTitle: "Features",
+        featuresSub: "Designed for smooth browsing, organization, and privacy.",
+        f1Title: "Smart Search & Filters",
+        f1Desc: "Tag autocomplete, one-tap include/exclude tags, blacklist, ID/score sorting, animated toggle, and aspect-ratio filters (landscape, portrait, comic strips).",
+        f2Title: "Smooth Media & HD Video",
+        f2Desc: "Fullscreen viewer with zoom and vertical swipe, tall-image support, HD video playback, comments, and quick sharing.",
+        f3Title: "Nested Albums & Custom Covers",
+        f3Desc: "Create nested folders, set custom square and wide album covers from any post, and sync Favorites with your account.",
+        f4Title: "Subscription Feed",
+        f4Desc: "Dedicated feed tab to keep up with new posts from your favorite tags and artists effortlessly.",
+        f5Title: "Privacy & Private Downloads",
+        f5Desc: "Password or numeric PIN lock, hidden preview in Recent Apps, and a built-in private Downloads album.",
+        f6Title: "Full Customization",
+        f6Desc: "Dark and Light themes, 3 font sizes, square or wide album cards, fullscreen mode, and Russian / English UI.",
+        changelogTitle: "What's New",
+        openOnGithub: "View on GitHub →",
+        faqTitle: "Frequently Asked Questions",
+        q1: "Android warns about installing from an unknown source — is this normal?",
+        a1: "Yes. Android displays this standard notice for any app installed outside Google Play. Only download R3 from this page or the official GitHub Releases section.",
+        q2: "Do I need an account?",
+        a2: "You can explore right away, while signing in unlocks Favorites sync, your personal API key for reliable search, and posting comments.",
+        q3: "Where are downloaded images and videos saved?",
+        a3: "By default, downloads stay private inside the app's Downloads album and do not clutter your system gallery. You can enable saving to the device gallery in Settings → General.",
+        q4: "Where is the source code?",
+        a4: "R3 is distributed as free closed-source software. The GitHub repository hosts official APK releases, release notes, and issue tracking.",
+        footerReleases: "Releases",
+        footerIssues: "Report an Issue",
+        footerDisclaimer: "R3 is an unofficial third-party Android client.",
+        mb: "MB"
+      },
+      fr: {
+        title: "R3 — Client Android non officiel",
+        navInstall: "Installation",
+        navFeatures: "Fonctionnalités",
+        pillFree: "APK gratuit",
+        heroSubtitle: "Client Android non officiel avec recherche par tags, albums imbriqués, fil d'abonnements et verrouillage par mot de passe.",
+        downloadBtn: "Télécharger la dernière version (APK)",
+        downloadDirect: "Télécharger R3",
+        allReleases: "Toutes les versions",
+        metaDefaultVersion: "Distribué via GitHub Releases",
+        metaNotPublished: "Première version bientôt disponible sur GitHub Releases",
+        installTitle: "Comment télécharger et installer",
+        installSub: "L'installation prend moins d'une minute.",
+        step1Title: "Téléchargez le fichier APK",
+        step1Desc: "Appuyez sur le bouton Télécharger ci-dessus pour enregistrer le fichier .apk sur votre appareil Android.",
+        step2Title: "Ouvrez le fichier",
+        step2Desc: "Appuyez sur la notification de téléchargement ou ouvrez l'application Fichiers → Téléchargements.",
+        step3Title: "Autorisez l'installation",
+        step3Desc: "Si Android le demande, appuyez sur Paramètres → activez « Autoriser depuis cette source » pour votre navigateur, puis appuyez sur Installer.",
+        step4Title: "C'est prêt !",
+        step4Desc: "Ouvrez R3. Connectez-vous à votre compte dans Profil — votre clé API est récupérée automatiquement.",
+        tipLabel: "Conseil de mise à jour :",
+        tipText: "Pour mettre à jour R3, installez simplement le nouvel APK par-dessus l'ancien — vos albums, réglages et connexion sont conservés.",
+        featuresTitle: "Fonctionnalités",
+        featuresSub: "Conçu pour une navigation fluide, organisée et privée.",
+        f1Title: "Recherche intelligente et filtres",
+        f1Desc: "Suggestions de tags, inclusion/exclusion en un clic, liste noire, tri par ID/score, filtre animated et filtres de proportions.",
+        f2Title: "Visionneuse fluide et vidéo HD",
+        f2Desc: "Mode plein écran avec zoom et balayage vertical, prise en charge des longues images, lecture vidéo HD, commentaires et partage.",
+        f3Title: "Albums imbriqués et couvertures",
+        f3Desc: "Créez des dossiers imbriqués, personnalisez les couvertures carrées ou plates et synchronisez vos Favoris.",
+        f4Title: "Fil d'abonnements",
+        f4Desc: "Un onglet dédié pour suivre facilement les nouvelles publications de vos tags et artistes préférés.",
+        f5Title: "Confidentialité et téléchargements",
+        f5Desc: "Verrouillage par code PIN ou mot de passe, aperçu masqué dans les applis récentes et album Téléchargements privé.",
+        f6Title: "Personnalisation complète",
+        f6Desc: "Thèmes sombre et clair, 3 tailles de police, cartes carrées ou plates, mode plein écran et interface multilingue.",
+        changelogTitle: "Nouveautés",
+        openOnGithub: "Voir sur GitHub →",
+        faqTitle: "Questions fréquentes",
+        q1: "Android affiche un avertissement sur les sources inconnues — est-ce normal ?",
+        a1: "Oui. Android affiche ce message standard pour toute application installée hors Google Play. Téléchargez R3 uniquement depuis cette page ou GitHub Releases.",
+        q2: "Ai-je besoin d'un compte ?",
+        a2: "Oui, la connexion est recommandée : elle récupère automatiquement votre clé API personnelle (requise par l'API officielle) et synchronise vos Favoris.",
+        q3: "Où sont enregistrées les images et vidéos téléchargées ?",
+        a3: "Par défaut, les fichiers restent privés dans l'album Téléchargements de l'application sans apparaître dans la galerie système. Vous pouvez activer l'enregistrement en galerie dans Paramètres.",
+        q4: "Où se trouve le code source ?",
+        a4: "R3 est distribué gratuitement à code source fermé. Le dépôt GitHub héberge les versions APK officielles, le journal des modifications et le suivi des bugs.",
+        footerReleases: "Versions",
+        footerIssues: "Signaler un problème",
+        footerDisclaimer: "R3 est un client Android tiers non officiel.",
+        mb: "Mo"
+      },
+      es: {
+        title: "R3 — Cliente Android no oficial",
+        navInstall: "Instalación",
+        navFeatures: "Funciones",
+        pillFree: "APK gratis",
+        heroSubtitle: "Cliente Android no oficial con búsqueda por etiquetas, álbumes anidados, feed de suscripciones y bloqueo con contraseña.",
+        downloadBtn: "Descargar última versión (APK)",
+        downloadDirect: "Descargar R3",
+        allReleases: "Todas las versiones",
+        metaDefaultVersion: "Distribuido mediante GitHub Releases",
+        metaNotPublished: "Primera versión próximamente en GitHub Releases",
+        installTitle: "Cómo descargar e instalar",
+        installSub: "La instalación tarda menos de un minuto.",
+        step1Title: "Descarga el archivo APK",
+        step1Desc: "Pulsa el botón Descargar de arriba para guardar el instalador .apk en tu dispositivo Android.",
+        step2Title: "Abre el archivo",
+        step2Desc: "Pulsa la notificación de descarga completada o abre Archivos → Descargas.",
+        step3Title: "Permite la instalación",
+        step3Desc: "Si Android pide permiso, pulsa Ajustes → activa «Permitir desde esta fuente» para tu navegador y luego pulsa Instalar.",
+        step4Title: "¡Listo!",
+        step4Desc: "Abre R3 e inicia sesión con tu cuenta en Perfil — tu clave API se obtiene automáticamente.",
+        tipLabel: "Consejo al actualizar:",
+        tipText: "Para actualizar R3, simplemente instala el nuevo APK sobre el actual — tus álbumes, ajustes y sesión se mantendrán intactos.",
+        featuresTitle: "Funciones",
+        featuresSub: "Diseñado para navegar, organizar y proteger tu contenido cómodamente.",
+        f1Title: "Búsqueda inteligente y filtros",
+        f1Desc: "Autocompletado de etiquetas, incluir/excluir con un toque, lista negra, orden por ID/puntuación, filtro animated y proporciones.",
+        f2Title: "Visor fluido y vídeo HD",
+        f2Desc: "Pantalla completa con zoom y deslizamiento vertical, soporte para imágenes largas, vídeo HD, comentarios y compartir.",
+        f3Title: "Álbumes anidados y portadas",
+        f3Desc: "Crea carpetas anidadas, configura portadas cuadradas o panorámicas y sincroniza tus Favoritos.",
+        f4Title: "Feed de suscripciones",
+        f4Desc: "Pestaña dedicada para seguir fácilmente nuevas publicaciones de tus etiquetas y artistas favoritos.",
+        f5Title: "Privacidad y descargas privadas",
+        f5Desc: "Bloqueo con PIN o contraseña, vista previa oculta en apps recientes y álbum Descargas privado dentro de la app.",
+        f6Title: "Personalización total",
+        f6Desc: "Temas oscuro y claro, 3 tamaños de fuente, tarjetas cuadradas o planas y modo pantalla completa.",
+        changelogTitle: "Novedades",
+        openOnGithub: "Ver en GitHub →",
+        faqTitle: "Preguntas frecuentes",
+        q1: "Android advierte sobre fuentes desconocidas, ¿es normal?",
+        a1: "Sí. Android muestra este aviso estándar para cualquier app instalada fuera de Google Play. Descarga R3 solo desde esta página o GitHub Releases.",
+        q2: "¿Necesito una cuenta?",
+        a2: "Se recomienda iniciar sesión para obtener automáticamente tu clave API personal (requerida por la API oficial) y sincronizar tus Favoritos.",
+        q3: "¿Dónde se guardan las imágenes y vídeos descargados?",
+        a3: "Por defecto se guardan en privado dentro del álbum Descargas de la app sin aparecer en la galería del sistema. Puedes activar el guardado en galería desde Ajustes.",
+        q4: "¿Dónde está el código fuente?",
+        a4: "R3 se distribuye de forma gratuita con código cerrado. El repositorio de GitHub aloja las versiones APK oficiales, notas de cambio y reportes de errores.",
+        footerReleases: "Versiones",
+        footerIssues: "Reportar un error",
+        footerDisclaimer: "R3 es un cliente Android de terceros no oficial.",
+        mb: "MB"
+      },
+      ja: {
+        title: "R3 — 非公式 Android クライアント",
+        navInstall: "インストール",
+        navFeatures: "機能",
+        pillFree: "無料 APK",
+        heroSubtitle: "タグ検索、階層アルバム、購読フィード、PIN ロックを備えた非公式 Android クライアント。",
+        downloadBtn: "最新版をダウンロード (APK)",
+        downloadDirect: "R3 をダウンロード",
+        allReleases: "すべてのバージョン",
+        metaDefaultVersion: "GitHub Releases 経由で配布",
+        metaNotPublished: "初回リリースはまもなく GitHub Releases に公開されます",
+        installTitle: "ダウンロードとインストール方法",
+        installSub: "1 分ほどで簡単にインストールできます。",
+        step1Title: "APK ファイルをダウンロード",
+        step1Desc: "上のダウンロードボタンをタップして、.apk ファイルを Android 端末に保存します。",
+        step2Title: "ファイルを開く",
+        step2Desc: "ダウンロード完了通知をタップするか、「ファイル」アプリ →「ダウンロード」フォルダを開きます。",
+        step3Title: "インストールを許可",
+        step3Desc: "警告が表示された場合は「設定」→ ブラウザの「この提供元のアプリを許可」をオンにして戻り、「インストール」をタップします。",
+        step4Title: "完了！",
+        step4Desc: "R3 を起動し、プロフィールからログインすると API キーが自動取得されます。",
+        tipLabel: "アップデートのヒント：",
+        tipText: "新しいバージョンに更新する際は、最新の APK をそのまま上書きインストールするだけで、アルバムや設定はそのまま保持されます。",
+        featuresTitle: "主な機能",
+        featuresSub: "快適な閲覧・整理・プライバシー保護のために設計されています。",
+        f1Title: "スマートタグ検索とフィルター",
+        f1Desc: "タグ補完、ワンタップ除外、ブラックリスト、ID・スコア順並び替え、animated や縦横比フィルターに対応。",
+        f2Title: "快適なビューアと HD 動画",
+        f2Desc: "ズーム・縦スワイプ対応の全画面表示、縦長コミック対応、HD 動画再生、コメント、共有機能。",
+        f3Title: "階層アルバムとカスタムカバー",
+        f3Desc: "フォルダのように入れ子アルバムを作成し、カバー画像の設定やお気に入り同期ができます。",
+        f4Title: "購読フィード",
+        f4Desc: "お気に入りのタグや作者の新着投稿をまとめてチェックできる専用フィード画面。",
+        f5Title: "プライバシーとアプリ内ダウンロード",
+        f5Desc: "PIN・パスワードロック、最近のアプリ一覧での画面非表示、ギャラリーに出ないプライベート保存に対応。",
+        f6Title: "自由なカスタマイズ",
+        f6Desc: "ダーク／ライトテーマ、3 段階の文字サイズ、正方形・横長アルバムカード、全画面モードに対応。",
+        changelogTitle: "更新内容",
+        openOnGithub: "GitHub で見る →",
+        faqTitle: "よくある質問",
+        q1: "Android で提供元不明アプリの警告が出ますが大丈夫ですか？",
+        a1: "はい。Google Play 以外から APK をインストールする際の標準の警告です。必ずこのページまたは公式 GitHub Releases からダウンロードしてください。",
+        q2: "アカウントは必要ですか？",
+        a2: "公式 API には Options ページの API キーが必要なため、アカウントでのログインを推奨しています。ログインすると API キーとお気に入りが自動同期されます。",
+        q3: "ダウンロードした画像や動画はどこに保存されますか？",
+        a3: "初期設定ではアプリ内の「ダウンロード」アルバムに非公開で保存され、端末のギャラリーには表示されません。設定からギャラリー保存に切り替えることもできます。",
+        q4: "ソースコードはどこにありますか？",
+        a4: "R3 はクローズドソースのフリーウェアとして配布されています。GitHub リポジトリは公式 APK リリース、変更履歴、不具合報告のために使用されます。",
+        footerReleases: "リリース一覧",
+        footerIssues: "不具合を報告",
+        footerDisclaimer: "R3 は非公式のサードパーティ Android クライアントです。",
+        mb: "MB"
+      }
+    };
+
+    const SUPPORTED_LANGS = ["en", "ru", "fr", "es", "ja"];
+    const browserLang = (navigator.language || "en").slice(0, 2).toLowerCase();
+    let currentLang = SUPPORTED_LANGS.includes(browserLang) ? browserLang : "en";
+    let releaseState = null;
+
+    function detectRepo() {
+      if (MANUAL_REPO) return MANUAL_REPO;
+      const host = window.location.hostname;
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        const segments = window.location.pathname.split("/").filter(Boolean);
+        const repo = segments[0] || `${owner}.github.io`;
+        return `${owner}/${repo}`;
+      }
+      return "";
+    }
+
+    function formatSize(bytes, lang) {
+      if (!bytes) return "";
+      return `${(bytes / (1024 * 1024)).toFixed(1)} ${I18N[lang].mb}`;
+    }
+
+    function formatDate(iso, lang) {
+      if (!iso) return "";
+      try {
+        const localeMap = { en: "en-US", ru: "ru-RU", fr: "fr-FR", es: "es-ES", ja: "ja-JP" };
+        return new Intl.DateTimeFormat(localeMap[lang] || "en-US", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        }).format(new Date(iso));
+      } catch {
+        return iso.slice(0, 10);
+      }
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const dict = I18N[lang];
+      document.title = dict.title;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      renderReleaseUI();
+    }
+
+    function renderReleaseUI() {
+      const dict = I18N[currentLang];
+      const downloadBtn = document.getElementById("downloadBtn");
+      const downloadBtnText = document.getElementById("downloadBtnText");
+      const versionPill = document.getElementById("versionPill");
+      const metaVersion = document.getElementById("metaVersion");
+      const metaSizeWrap = document.getElementById("metaSizeWrap");
+      const metaSize = document.getElementById("metaSize");
+      const metaDateWrap = document.getElementById("metaDateWrap");
+      const metaDate = document.getElementById("metaDate");
+
+      if (!releaseState) return;
+
+      if (releaseState.tag) {
+        versionPill.textContent = `${releaseState.tag} • Android 10+`;
+        metaVersion.textContent = releaseState.assetName || releaseState.tag;
+        downloadBtnText.textContent = `${dict.downloadDirect} ${releaseState.tag} (APK)`;
+        downloadBtn.href = releaseState.downloadUrl;
+
+        if (releaseState.assetSize) {
+          metaSize.textContent = formatSize(releaseState.assetSize, currentLang);
+          metaSizeWrap.classList.remove("hidden");
+        }
+        if (releaseState.publishedAt) {
+          metaDate.textContent = formatDate(releaseState.publishedAt, currentLang);
+          metaDateWrap.classList.remove("hidden");
+        }
+      } else if (releaseState.releasesUrl) {
+        downloadBtn.href = releaseState.releasesUrl;
+        metaVersion.textContent = dict.metaNotPublished;
+      }
+    }
+
+    async function loadLatestRelease() {
+      const repo = detectRepo();
+      if (!repo) return;
+
+      const repoUrl = `https://github.com/${repo}`;
+      const releasesUrl = `${repoUrl}/releases`;
+      const issuesUrl = `${repoUrl}/issues/new/choose`;
+
+      const releasesBtn = document.getElementById("releasesBtn");
+      releasesBtn.href = releasesUrl;
+      releasesBtn.target = "_blank";
+      releasesBtn.rel = "noopener noreferrer";
+
+      const footerRepo = document.getElementById("footerRepo");
+      const footerReleases = document.getElementById("footerReleases");
+      const footerIssues = document.getElementById("footerIssues");
+      footerRepo.href = repoUrl;
+      footerReleases.href = releasesUrl;
+      footerIssues.href = issuesUrl;
+      footerRepo.classList.remove("hidden");
+      footerReleases.classList.remove("hidden");
+      footerIssues.classList.remove("hidden");
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+          headers: { Accept: "application/vnd.github+json" }
+        });
+        if (!res.ok) {
+          releaseState = { releasesUrl };
+          renderReleaseUI();
+          return;
+        }
+        const data = await res.json();
+        const apkAsset = (data.assets || []).find((a) => a.name.toLowerCase().endsWith(".apk"));
+
+        releaseState = {
+          tag: data.tag_name || data.name || "",
+          downloadUrl: apkAsset ? apkAsset.browser_download_url : data.html_url || releasesUrl,
+          assetName: apkAsset ? apkAsset.name : "",
+          assetSize: apkAsset ? apkAsset.size : 0,
+          publishedAt: data.published_at || "",
+          releasesUrl
+        };
+        renderReleaseUI();
+
+        if (data.body && data.body.trim()) {
+          document.getElementById("changelogTitleTag").textContent = data.name || data.tag_name;
+          document.getElementById("changelogLink").href = data.html_url || releasesUrl;
+          document.getElementById("changelogBody").textContent = data.body.trim();
+          document.getElementById("changelogSection").classList.remove("hidden");
+        }
+      } catch {
+        releaseState = { releasesUrl };
+        renderReleaseUI();
+      }
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    applyLanguage(currentLang);
+    loadLatestRelease();
+  </script>
+</body>
+</html>

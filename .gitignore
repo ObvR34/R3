@@ -1,0 +1,35 @@
+# This is a public release & landing repository — NEVER commit source code, keystores, or build artifacts.
+
+# Block source code directories & files
+app/
+src/
+gradle/
+build/
+.gradle/
+.idea/
+*.kt
+*.kts
+*.java
+*.xml
+!assets/*.svg
+*.pro
+*.gradle
+gradlew
+gradlew.bat
+local.properties
+
+# Block signing keys & secrets
+*.jks
+*.keystore
+*.p12
+*.pem
+*.env
+
+# APKs belong in GitHub Releases (Assets), not in git history
+*.apk
+*.aab
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini

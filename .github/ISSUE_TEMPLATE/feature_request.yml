@@ -1,0 +1,35 @@
+name: "💡 Предложить идею / Feature Request"
+description: "Предложите новую функцию или улучшение для R3"
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Есть идея, как сделать **R3** ещё удобнее? Опишите её ниже!
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Описание идеи / Feature description"
+      description: "Что именно вы хотели бы добавить или изменить?"
+      placeholder: "Хочется, чтобы в альбомах можно было..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: use_case
+    attributes:
+      label: "Зачем это нужно? / Use case"
+      description: "Какую задачу или неудобство это решит?"
+      placeholder: "Сейчас приходится вручную..."
+    validations:
+      required: false
+
+  - type: textarea
+    id: mockups
+    attributes:
+      label: "Примеры или наброски / Examples or mockups"
+      description: "При желании прикрепите скриншоты или ссылки на похожую реализацию"
+    validations:
+      required: false
